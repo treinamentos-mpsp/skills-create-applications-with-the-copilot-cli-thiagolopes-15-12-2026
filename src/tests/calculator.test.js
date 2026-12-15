@@ -1,6 +1,6 @@
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
-const { add, subtract, multiply, divide } = require('../calculator');
+const { addition, subtraction, multiplication, division } = require('../calculator');
 
 describe('adição', () => {
   test.each([
@@ -10,7 +10,7 @@ describe('adição', () => {
     [0, 7, 7],
     [1.5, 2.25, 3.75],
   ])('%s + %s = %s', (a, b, expected) => {
-    expect(add(a, b)).toBe(expected);
+    expect(addition(a, b)).toBe(expected);
   });
 });
 
@@ -22,7 +22,7 @@ describe('subtração', () => {
     [7, 0, 7],
     [3.75, 1.5, 2.25],
   ])('%s - %s = %s', (a, b, expected) => {
-    expect(subtract(a, b)).toBe(expected);
+    expect(subtraction(a, b)).toBe(expected);
   });
 });
 
@@ -34,7 +34,7 @@ describe('multiplicação', () => {
     [7, 0, 0],
     [2.5, 4, 10],
   ])('%s * %s = %s', (a, b, expected) => {
-    expect(multiply(a, b)).toBe(expected);
+    expect(multiplication(a, b)).toBe(expected);
   });
 });
 
@@ -46,11 +46,11 @@ describe('divisão', () => {
     [0, 7, 0],
     [7, 2, 3.5],
   ])('%s / %s = %s', (a, b, expected) => {
-    expect(divide(a, b)).toBe(expected);
+    expect(division(a, b)).toBe(expected);
   });
 
   test.each([0, -0])('rejeita divisão por %s', (divisor) => {
-    expect(() => divide(1, divisor)).toThrow('Divisão por zero não é permitida.');
+    expect(() => division(1, divisor)).toThrow('Divisão por zero não é permitida.');
   });
 });
 

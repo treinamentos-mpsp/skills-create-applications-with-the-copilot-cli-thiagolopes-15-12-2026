@@ -1,27 +1,27 @@
 // Operações suportadas: adição, subtração, multiplicação e divisão.
-function add(a, b) {
+function addition(a, b) {
   return a + b;
 }
 
-function subtract(a, b) {
+function subtraction(a, b) {
   return a - b;
 }
 
-function multiply(a, b) {
+function multiplication(a, b) {
   return a * b;
 }
 
-function divide(a, b) {
+function division(a, b) {
   if (b === 0) {
     throw new RangeError('Divisão por zero não é permitida.');
   }
   return a / b;
 }
 
-module.exports = { add, subtract, multiply, divide };
+module.exports = { addition, subtraction, multiplication, division };
 
 if (require.main === module) {
-  const operations = { add, subtract, multiply, divide };
+  const operations = { add: addition, subtract: subtraction, multiply: multiplication, divide: division };
   const [operation, first, second, ...extra] = process.argv.slice(2);
 
   if (!Object.hasOwn(operations, operation) || first === undefined || second === undefined || extra.length > 0) {
