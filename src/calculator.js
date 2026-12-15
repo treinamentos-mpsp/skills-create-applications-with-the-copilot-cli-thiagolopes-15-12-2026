@@ -1,4 +1,4 @@
-// Operações suportadas: adição, subtração, multiplicação e divisão.
+// Operações suportadas: adição, subtração, multiplicação, divisão, módulo, potência e raiz quadrada.
 function addition(a, b) {
   return a + b;
 }
@@ -18,16 +18,34 @@ function division(a, b) {
   return a / b;
 }
 
-module.exports = { addition, subtraction, multiplication, division };
+function modulo(a, b) {
+  if (b === 0) {
+    throw new RangeError('Módulo por zero não é permitido.');
+  }
+  return a % b;
+}
+
+function power(base, exponent) {
+  return base ** exponent;
+}
+
+function squareRoot(n) {
+  if (n < 0) {
+    throw new RangeError('Raiz quadrada de número negativo não é permitida.');
+  }
+  return Math.sqrt(n);
+}
+
+module.exports = { addition, subtraction, multiplication, division, modulo, power, squareRoot };
 
 if (require.main === module) {
-  const operations = { add: addition, subtract: subtraction, multiply: multiplication, divide: division };
+  const operations = { add: addition, subtract: subtraction, multiply: multiplication, divide: division, modulo, power, sqrt: squareRoot };
   const [operation, first, second, ...extra] = process.argv.slice(2);
 
-  if (!Object.hasOwn(operations, operation) || first === undefined || second === undefined || extra.length > 0) {
-    console.error('Uso: node src/calculator.js <add|subtract|multiply|divide> <número> <número>');
+  if (!Object.hasOwn(operations, operation) || first === undefined || (operation === 'sqrt' ? second !== undefined : second === undefined) || extra.length > 0) {
+    console.error('Uso: node src/calculator.js <add|subtract|multiply|divide|modulo|power> <número> <número> ou sqrt <número>');
     process.exitCode = 1;
-  } else if (first.trim() === '' || second.trim() === '' || !Number.isFinite(Number(first)) || !Number.isFinite(Number(second))) {
+  } else if ([first, ...(operation === 'sqrt' ? [] : [second])].some((value) => value.trim() === '' || !Number.isFinite(Number(value)))) {
     console.error('Os operandos devem ser números válidos.');
     process.exitCode = 1;
   } else {
