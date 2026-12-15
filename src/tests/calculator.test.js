@@ -1,0 +1,90 @@
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
+const { add, subtract, multiply, divide } = require('../calculator');
+
+describe('adição', () => {
+  test.each([
+    [2, 3, 5],
+    [-2, 3, 1],
+    [-2, -3, -5],
+    [0, 7, 7],
+    [1.5, 2.25, 3.75],
+  ])('%s + %s = %s', (a, b, expected) => {
+    expect(add(a, b)).toBe(expected);
+  });
+});
+
+describe('subtração', () => {
+  test.each([
+    [10, 4, 6],
+    [2, 5, -3],
+    [-2, -3, 1],
+    [7, 0, 7],
+    [3.75, 1.5, 2.25],
+  ])('%s - %s = %s', (a, b, expected) => {
+    expect(subtract(a, b)).toBe(expected);
+  });
+});
+
+describe('multiplicação', () => {
+  test.each([
+    [45, 2, 90],
+    [-3, 2, -6],
+    [-3, -2, 6],
+    [7, 0, 0],
+    [2.5, 4, 10],
+  ])('%s * %s = %s', (a, b, expected) => {
+    expect(multiply(a, b)).toBe(expected);
+  });
+});
+
+describe('divisão', () => {
+  test.each([
+    [20, 5, 4],
+    [-6, 2, -3],
+    [-6, -2, 3],
+    [0, 7, 0],
+    [7, 2, 3.5],
+  ])('%s / %s = %s', (a, b, expected) => {
+    expect(divide(a, b)).toBe(expected);
+  });
+
+  test.each([0, -0])('rejeita divisão por %s', (divisor) => {
+    expect(() => divide(1, divisor)).toThrow('Divisão por zero não é permitida.');
+  });
+});
+
+describe('CLI', () => {
+  const calculator = path.join(__dirname, '..', 'calculator.js');
+  const run = (...args) => spawnSync(process.execPath, [calculator, ...args], { encoding: 'utf8' });
+
+  test.each([
+    [['add', '2', '3'], '5'],
+    [['subtract', '10', '4'], '6'],
+    [['multiply', '45', '2'], '90'],
+    [['divide', '20', '5'], '4'],
+  ])('executa %j', (args, expected) => {
+    const result = run(...args);
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe(expected);
+    expect(result.stderr).toBe('');
+  });
+
+  test.each([
+    [['divide', '1', '0'], /Divisão por zero/],
+    [['divide', '1', '-0'], /Divisão por zero/],
+    [['add', 'abc', '2'], /números válidos/],
+    [['add', '', '2'], /números válidos/],
+    [['add', 'Infinity', '2'], /números válidos/],
+    [['add', '1e308', '1e308'], /intervalo numérico/],
+    [['invalid', '1', '2'], /Uso:/],
+    [['__proto__', '1', '2'], /Uso:/],
+    [['add', '1'], /Uso:/],
+    [['add', '1', '2', '3'], /Uso:/],
+  ])('rejeita %j', (args, message) => {
+    const result = run(...args);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(message);
+    expect(result.stdout).toBe('');
+  });
+});
