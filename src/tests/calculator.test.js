@@ -57,6 +57,7 @@ describe('divisão', () => {
 describe('novas operações', () => {
   test.each([
     [10, 3, 1],
+    [5, 2, 1],
     [-10, 3, -1],
     [10, -3, 1],
     [0, 3, 0],
@@ -77,7 +78,7 @@ describe('novas operações', () => {
     expect(power(base, exponent)).toBe(expected);
   });
 
-  test.each([[9, 3], [0, 0], [2.25, 1.5]])('raiz de %s é %s', (value, expected) => {
+  test.each([[9, 3], [16, 4], [0, 0], [2.25, 1.5]])('raiz de %s é %s', (value, expected) => {
     expect(squareRoot(value)).toBe(expected);
   });
 
@@ -96,8 +97,10 @@ describe('CLI', () => {
     [['multiply', '45', '2'], '90'],
     [['divide', '20', '5'], '4'],
     [['modulo', '10', '3'], '1'],
+    [['modulo', '5', '2'], '1'],
     [['power', '2', '3'], '8'],
     [['sqrt', '9'], '3'],
+    [['sqrt', '16'], '4'],
   ])('executa %j', (args, expected) => {
     const result = run(...args);
     expect(result.status).toBe(0);
